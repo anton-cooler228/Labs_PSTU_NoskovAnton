@@ -1,113 +1,117 @@
 #include <iostream>
+#include <cstdlib>
 #include <clocale>
-#include <cmath>
-
 using namespace std;
 
-const int N = 8;
-int cnt = 0; // счётчик решений
+int pos[8];        
+int count_res = 0; 
+bool f = false; 
+int saved[5][8];   
 
-void print(int q[]);
+void draw() {
+    for (int i = 0; i < 30; i++) {
+        cout << endl;
+    }
+    cout << "  1 2 3 4 5 6 7 8" << endl;
+    
+    for (int i = 0; i < 8; i++) {
+        cout << i + 1 << " ";
+        for (int j = 0; j < 8; j++) {
+            if (pos[i] == j) {
+                cout << "Q ";
+            } else {
+                bool f = false;
+                for (int r = 0; r < 8; r++) {
+                    if (pos[r] != -1) { 
+                        if (pos[r] == j || r == i || abs(r - i) == abs(pos[r] - j)) {
+                            f = true;
+                        }
+                    }
+                }
+                if (f) cout << "x ";
+                else cout << ". ";
+            }
+        }
+        cout << endl;
+    }
+    cout << "Нажмите Enter...";
+    cin.get();
+}
 
-// Проверка безопасности позиции (r, c)
-bool safe(int q[], int r, int c) 
-{
-    for (int i = 0; i < r; ++i) 
-    {
-        if (q[i] == c || abs(q[i] - c) == abs(i - r)) 
-        {
+void print(int board[8]) {
+    cout << "  1 2 3 4 5 6 7 8" << endl;
+    for (int i = 0; i < 8; i++) {
+        cout << i + 1 << " ";
+        for (int j = 0; j < 8; j++) {
+            if (board[i] == j) {
+                cout << "Q ";
+            } else {
+                cout << ". ";
+            }
+        }
+        cout << endl;
+    }
+    cout << endl;
+}
+
+bool safe(int row, int col) {
+    for (int i = 0; i < row; i++) {
+        if (pos[i] == col || abs(i - row) == abs(pos[i] - col)) {
             return false;
         }
     }
     return true;
 }
 
-// Поиск всех решений
-void solve(int q[], int r) 
-{
-    if (r == N) 
-    {
-        ++cnt;
-        print(q);
+void solve(int row) {
+    if (row == 8) {
+        count_res++;
+        if (count_res == 1) {
+            f = true;
+            draw(); 
+        } else {
+            if (count_res > 1 && count_res <= 6) {
+            for (int i = 0; i < 8; i++) {
+                saved[count_res - 2][i] = pos[i];
+            }
+        }
+        }
         return;
     }
 
-    for (int c = 0; c < N; ++c) 
-    {
-        if (safe(q, r, c)) 
-        {
-            q[r] = c;
-            solve(q, r + 1);
-        }
-    }
-}
-
-// Вывод доски
-void print(int q[]) 
-{
-    cout << "\nРешение №" << cnt << ":\n\n";
-
-    // Верхняя граница
-    cout << "  +";
-    for (int j = 0; j < N; ++j) 
-    {
-        cout << "---";
-    }
-    cout << "+\n";
-
-    // Рисуем доску
-    for (int i = 0; i < N; ++i) 
-    {
-        cout << i + 1 << " |";
-        for (int j = 0; j < N; ++j) 
-        {
-            if (q[i] == j) 
-            {
-                cout << " Q ";
-            } 
-            else 
-            {
-                if ((i + j) % 2 == 0) 
-                {
-                    cout << " · ";
-                } 
-                else 
-                {
-                    cout << " # ";
-                }
+    for (int col = 0; col < 8; col++) {
+        if (safe(row, col)) {
+            pos[row] = col; 
+            if (!f && row < 7) draw(); 
+            
+            solve(row + 1); 
+            
+            if (!f && row > 0) {
+                pos[row] = -1; 
+                draw(); 
+            } else {
+                pos[row] = -1; 
             }
         }
-        cout << "|\n";
     }
-
-    // Нижняя граница
-    cout << "  +";
-    for (int j = 0; j < N; ++j) 
-    {
-        cout << "---";
-    }
-    cout << "+\n  ";
-
-    // Буквы столбцов
-    for (int j = 0; j < N; ++j) 
-    {
-        cout << " " << char('a' + j) << " ";
-    }
-    cout << "\n\n";
 }
 
-int main() 
-{
-    setlocale(LC_ALL, ".65001");
-
-    int q[N]; // позиции ферзей: индекс — строка, значение — столбец
-
-    cout << "Поиск всех решений задачи о восьми ферзях...\n";
-    cout << "Всего решений: 92\n\n";
-
-    solve(q, 0);
-
-    cout << "Найдено решений: " << cnt << endl;
-
+int main() {
+    setlocale(LC_ALL, "Russian");
+    for (int i = 0; i < 8; i++) {
+        pos[i] = -1;
+    }
+    cout << "Нажмите Enter для старта...";
+    cin.get();
+    
+    solve(0); 
+    
+    cout << "Еще 5 найденных решений" << endl;
+    for (int k = 0; k < 5; k++) {
+        cout << "Решение №" << k + 2 << ":" << endl;
+        print(saved[k]);
+    }
+    
+    cout << "Всего найдено решений: " << count_res << endl;
     return 0;
 }
