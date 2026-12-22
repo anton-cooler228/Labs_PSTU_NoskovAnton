@@ -18,7 +18,6 @@ int main()
     while((i <= n) && !f) 
     {
         cin >> a;
-  
         if(a != 0)
         {
             f = true;

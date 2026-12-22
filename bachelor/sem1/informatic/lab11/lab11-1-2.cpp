@@ -1,274 +1,787 @@
 #include <iostream>
-#include <cstring>
-#include <fstream>
-#include <locale>
-#include <windows.h>
-
+#include <clocale>
 using namespace std;
 
-// Структура узла двусвязного списка
-struct Node 
+struct Node1
 {
-    char* key;
-    Node* prev;
-    Node* next;
-
-    Node(const char* k)
-    {
-        key = new char[strlen(k) + 1];
-        strcpy(key, k);
-        prev = nullptr;
-        next = nullptr;
-    }
-
-    ~Node()
-    {
-        delete[] key;
-    }
+    int data;
+    Node1* next;
 };
 
-// Структура списка
-struct List 
+// Добавление в начало
+Node1* pushFront(Node1* head, int value)
 {
-    Node* head;
-    Node* tail;
-    List() : head(nullptr), tail(nullptr) {}
-};
-
-// 1. Создание списка
-void crtList(List& l)
-{
-    l.head = nullptr;
-    l.tail = nullptr;
+    Node1* newNode = new Node1;
+    newNode->data = value;
+    newNode->next = head;
+    return newNode;
 }
 
-// 2. Добавление элемента в конец списка
-void addEnd(List& l, const char* k)
+// Добавление в конец
+Node1* pushBack(Node1* head, int value)
 {
-    Node* n = new Node(k);
-    if (l.head == nullptr) 
+    Node1* newNode = new Node1;
+    newNode->data = value;
+    newNode->next = nullptr;
+    if (head == nullptr)
     {
-        l.head = n;
-        l.tail = n;
-    } 
-    else 
-    {
-        n->prev = l.tail;
-        l.tail->next = n;
-        l.tail = n;
+        return newNode;
     }
-}
-
-// 3. Удаление элемента с заданным ключом
-bool remKey(List& l, const char* k)
-{
-    Node* curr = l.head;
-    while (curr != nullptr) 
+    Node1* temp = head;
+    while (temp->next != nullptr)
     {
-        if (strcmp(curr->key, k) == 0) 
-        {
-            if (curr->prev != nullptr) 
-            {
-                curr->prev->next = curr->next;
-            } 
-            else 
-            {
-                l.head = curr->next;
-            }
-            if (curr->next != nullptr) 
-            {
-                curr->next->prev = curr->prev;
-            }
-            else 
-            {
-                l.tail = curr->prev;
-            }
-            delete curr;
-            return true;
-        }
-        curr = curr->next;
+        temp = temp->next;
     }
-    return false;
+    temp->next = newNode;
+    return head;
 }
 
-// 4. Печать списка
-void prtList(const List& l)
+// Добавление по индексу
+Node1* pushIndex(Node1* head, int value, int pos)
 {
-    if (l.head == nullptr) 
+    if (pos == 0)
     {
-        cout << "Список пуст." << endl;
+        return pushFront(head, value);
+    }
+    Node1* temp = head;
+    for (int i = 0; i < pos - 1 && temp != nullptr; i++)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        Node1* newNode = new Node1;
+        newNode->data = value;
+        newNode->next = temp->next;
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Добавление перед заданным элементом
+Node1* pushBefore(Node1* head, int value, int goal)
+{
+    if (head == nullptr)
+    {
+        return head;
+    }
+    if (head->data == goal)
+    {
+        return pushFront(head, value);
+    }
+    Node1* temp = head;
+    while (temp->next != nullptr && temp->next->data != goal)
+    {
+        temp = temp->next;
+    }
+    if (temp->next != nullptr)
+    {
+        Node1* newNode = new Node1;
+        newNode->data = value;
+        newNode->next = temp->next;
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Добавление после заданного элемента
+Node1* pushAfter(Node1* head, int value, int goal)
+{
+    Node1* temp = head;
+    while (temp != nullptr && temp->data != goal)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        Node1* newNode = new Node1;
+        newNode->data = value;
+        newNode->next = temp->next;
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Удаление по индексу
+Node1* deleteIndex(Node1* head, int pos)
+{
+    if (head == nullptr)
+    {
+        return nullptr;
+    }
+    if (pos == 0)
+    {
+        Node1* temp = head;
+        head = head->next;
+        delete temp;
+        return head;
+    }
+    Node1* temp = head;
+    for (int i = 0; i < pos - 1 && temp != nullptr; i++)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr && temp->next != nullptr)
+    {
+        Node1* del = temp->next;
+        temp->next = del->next;
+        delete del;
+    }
+    return head;
+}
+
+// Удаление элемента с заданным ключом (первое вхождение)
+Node1* deleteKey(Node1* head, int key)
+{
+    if (head == nullptr)
+    {
+        cout << "Список пуст, удалять нечего" << endl;
+        return nullptr;
+    }
+    if (head->data == key)
+    {
+        Node1* temp = head;
+        head = head->next;
+        delete temp;
+        return head;
+    }
+    Node1* temp = head;
+    while (temp->next != nullptr && temp->next->data != key)
+    {
+        temp = temp->next;
+    }
+    if (temp->next != nullptr)
+    {
+        Node1* del = temp->next;
+        temp->next = del->next;
+        delete del;
+    }
+    else
+    {
+        cout << "Элемент с ключом " << key << " не найден" << endl;
+    }
+    return head;
+}
+
+// Удаление k элементов
+Node1* deleteK(Node1* head, int start, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        head = deleteIndex(head, start);
+    }
+    return head;
+}
+
+// Добавление k элементов в конец
+Node1* addKEnd(Node1* head, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Значение " << i + 1 << " из " << k << ": ";
+        cin >> val;
+        head = pushBack(head, val);
+    }
+    return head;
+}
+
+// Добавление k элементов по индексу
+Node1* addK(Node1* head, int start, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Значение на позицию " << start + i << ": ";
+        cin >> val;
+        head = pushIndex(head, val, start + i);
+    }
+    return head;
+}
+
+// Вывод в квадратных скобках
+void printSkobki(Node1* head)
+{
+    if (head == nullptr)
+    {
+        cout << " ";
         return;
     }
-    cout << "Список: ";
-    Node* curr = l.head;
-    while (curr != nullptr) 
+    cout << "[ ";
+    while (head != nullptr)
     {
-        cout << curr->key;
-        if (curr->next != nullptr) cout << " <-> ";
-        curr = curr->next;
+        cout << head->data << " ";
+        head = head->next;
+    }
+    cout << "]";
+}
+
+// Сортировка вставкой с визуализацией
+Node1* sortList(Node1* head)
+{
+    cout << endl;
+    cout << "Сортировка вставкой" << endl;
+    cout << "Исходный: ";
+    printSkobki(head);
+    cout << endl;
+
+    Node1* sorted = nullptr;
+    Node1* ostat = head;
+    int step = 1;
+
+    while (ostat != nullptr)
+    {
+        Node1* next = ostat->next;
+        cout << endl;
+        cout << "Шаг " << step++ << ": берем " << ostat->data << " -> ";
+
+        Node1** pos = &sorted;
+        while (*pos != nullptr && (*pos)->data < ostat->data)
+        {
+            pos = &(*pos)->next;
+        }
+
+        if (*pos == nullptr)
+        {
+            cout << "в конец отсортированной части" << endl;
+        }
+        else
+        {
+            cout << "перед " << (*pos)->data << endl;
+        }
+
+        ostat->next = *pos;
+        *pos = ostat;
+        ostat = next;
+
+        cout << "Отсортировано: ";
+        printSkobki(sorted);
+        cout << "   Осталось: ";
+        if (ostat == nullptr)
+        {
+            cout << " ";
+        }
+        else
+        {
+            Node1* t = ostat;
+            while (t != nullptr)
+            {
+                cout << t->data << " ";
+                t = t->next;
+            }
+        }
+        cout << endl;
+    }
+    cout << endl;
+    cout << "Сортировка завершена!" << endl;
+    return sorted;
+}
+
+// Обычный вывод
+void print(Node1* head)
+{
+    while (head != nullptr)
+    {
+        cout << head->data << " ";
+        head = head->next;
     }
     cout << endl;
 }
 
-// 5. Запись списка в файл
-void saveF(const List& l, const char* fn)
+
+struct Node2
 {
-    ofstream f(fn);
-    if (!f.is_open()) 
+    int data;
+    Node2* prev;
+    Node2* next;
+};
+
+// Добавление в начало
+Node2* pushFront2(Node2* head, int value)
+{
+    Node2* newNode = new Node2;
+    newNode->data = value;
+    newNode->prev = nullptr;
+    newNode->next = head;
+    if (head != nullptr)
     {
-        cerr << "Ошибка открытия файла для записи!" << endl;
+        head->prev = newNode;
+    }
+    return newNode;
+}
+
+// Добавление в конец
+Node2* pushBack2(Node2* head, int value)
+{
+    Node2* newNode = new Node2;
+    newNode->data = value;
+    newNode->prev = nullptr;
+    newNode->next = nullptr;
+    if (head == nullptr)
+    {
+        return newNode;
+    }
+    Node2* temp = head;
+    while (temp->next != nullptr)
+    {
+        temp = temp->next;
+    }
+    temp->next = newNode;
+    newNode->prev = temp;
+    return head;
+}
+
+// Добавление по индексу
+Node2* pushIndex2(Node2* head, int value, int pos)
+{
+    if (pos == 0)
+    {
+        return pushFront2(head, value);
+    }
+    Node2* temp = head;
+    for (int i = 0; i < pos - 1 && temp != nullptr; i++)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        Node2* newNode = new Node2;
+        newNode->data = value;
+        newNode->prev = temp;
+        newNode->next = temp->next;
+        if (temp->next != nullptr)
+        {
+            temp->next->prev = newNode;
+        }
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Добавление перед заданным элементом
+Node2* pushBefore2(Node2* head, int value, int goal)
+{
+    Node2* temp = head;
+    while (temp != nullptr && temp->data != goal)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        Node2* newNode = new Node2;
+        newNode->data = value;
+        newNode->prev = temp->prev;
+        newNode->next = temp;
+        if (temp->prev != nullptr)
+        {
+            temp->prev->next = newNode;
+        }
+        else
+        {
+            head = newNode;
+        }
+        temp->prev = newNode;
+    }
+    return head;
+}
+
+// Добавление после заданного элемента
+Node2* pushAfter2(Node2* head, int value, int goal)
+{
+    Node2* temp = head;
+    while (temp != nullptr && temp->data != goal)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        Node2* newNode = new Node2;
+        newNode->data = value;
+        newNode->prev = temp;
+        newNode->next = temp->next;
+        if (temp->next != nullptr)
+        {
+            temp->next->prev = newNode;
+        }
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Удаление по индексу
+Node2* deleteIndex2(Node2* head, int pos)
+{
+    if (head == nullptr)
+    {
+        return nullptr;
+    }
+    if (pos == 0)
+    {
+        Node2* temp = head;
+        head = head->next;
+        if (head != nullptr)
+        {
+            head->prev = nullptr;
+        }
+        delete temp;
+        return head;
+    }
+    Node2* temp = head;
+    for (int i = 0; i < pos && temp != nullptr; i++)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        if (temp->prev != nullptr)
+        {
+            temp->prev->next = temp->next;
+        }
+        if (temp->next != nullptr)
+        {
+            temp->next->prev = temp->prev;
+        }
+        delete temp;
+    }
+    return head;
+}
+
+// Удаление элемента с заданным ключом (первое вхождение)
+Node2* deleteKey2(Node2* head, int key)
+{
+    if (head == nullptr)
+    {
+        cout << "Список пуст, удалять нечего" << endl;
+        return nullptr;
+    }
+    Node2* temp = head;
+    while (temp != nullptr && temp->data != key)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        if (temp->prev != nullptr)
+        {
+            temp->prev->next = temp->next;
+        }
+        else
+        {
+            head = temp->next;
+        }
+        if (temp->next != nullptr)
+        {
+            temp->next->prev = temp->prev;
+        }
+        delete temp;
+    }
+    else
+    {
+        cout << "Элемент с ключом " << key << " не найден" << endl;
+    }
+    return head;
+}
+
+// Удаление k элементов
+Node2* deleteK2(Node2* head, int start, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        head = deleteIndex2(head, start);
+    }
+    return head;
+}
+
+// Добавление k элементов в конец
+Node2* addKEnd2(Node2* head, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Значение " << i + 1 << " из " << k << ": ";
+        cin >> val;
+        head = pushBack2(head, val);
+    }
+    return head;
+}
+
+// Добавление k элементов по индексу
+Node2* addK2(Node2* head, int start, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Значение на позицию " << start + i << ": ";
+        cin >> val;
+        head = pushIndex2(head, val, start + i);
+    }
+    return head;
+}
+
+// Вывод в квадратных скобках
+void printSkobki2(Node2* head)
+{
+    if (head == nullptr)
+    {
+        cout << " ";
         return;
     }
-    Node* curr = l.head;
-    while (curr != nullptr) 
+    cout << "[ ";
+    while (head != nullptr)
     {
-        f << curr->key << endl;
-        curr = curr->next;
+        cout << head->data << " ";
+        head = head->next;
     }
-    f.close();
-    cout << "Список сохранён в файл: " << fn << endl;
+    cout << "]";
 }
 
-// 6. Уничтожение списка
-void destL(List& l)
+// Сортировка вставкой с визуализацией
+Node2* sortList2(Node2* head)
 {
-    Node* curr = l.head;
-    while (curr != nullptr)
+    cout << endl;
+    cout << "Сортировка вставкой" << endl;
+    cout << "Исходный: ";
+    printSkobki2(head);
+    cout << endl;
+
+    Node2* sorted = nullptr;
+    Node2* ostat = head;
+    int step = 1;
+
+    while (ostat != nullptr)
     {
-        Node* nx = curr->next;
-        delete curr;
-        curr = nx;
+        Node2* next = ostat->next;
+        cout << endl;
+        cout << "Шаг " << step++ << ": берем " << ostat->data << " -> ";
+
+        Node2** pos = &sorted;
+        while (*pos != nullptr && (*pos)->data < ostat->data)
+        {
+            pos = &(*pos)->next;
+        }
+
+        if (*pos == nullptr)
+        {
+            cout << "в конец отсортированной части" << endl;
+        }
+        else
+        {
+            cout << "перед " << (*pos)->data << endl;
+        }
+
+        ostat->next = *pos;
+        if (*pos != nullptr)
+        {
+            (*pos)->prev = ostat;
+        }
+        ostat->prev = nullptr;
+        *pos = ostat;
+        ostat = next;
+
+        cout << "Отсортировано: ";
+        printSkobki2(sorted);
+        cout << "   Осталось: ";
+        if (ostat == nullptr)
+        {
+            cout << " ";
+        }
+        else
+        {
+            Node2* t = ostat;
+            while (t != nullptr)
+            {
+                cout << t->data << " ";
+                t = t->next;
+            }
+        }
+        cout << endl;
     }
-    l.head = nullptr;
-    l.tail = nullptr;
+    cout << endl;
+    cout << "Сортировка завершена!" << endl;
+    return sorted;
 }
 
-// 7. Восстановление списка из файла
-bool loadF(List& l, const char* fn)
+// Обычный вывод
+void print2(Node2* head)
 {
-    ifstream f(fn);
-    if (!f.is_open()) 
+    while (head != nullptr)
     {
-        cerr << "Ошибка открытия файла для чтения!" << endl;
-        return false;
+        cout << head->data << " ";
+        head = head->next;
     }
-    char buf[256];
-    while (f.getline(buf, sizeof(buf))) 
-    {
-        addEnd(l, buf);
-    }
-    f.close();
-    cout << "Список восстановлен из файла: " << fn << endl;
-    return true;
+    cout << endl;
 }
+
 
 int main()
 {
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
-    setlocale(LC_ALL, ".65001");
+    setlocale(LC_ALL, "Russian");
 
-    List lst;
-    crtList(lst);
+    cout << "ОДНОНАПРАВЛЕННЫЙ СПИСОК" << endl;
+    Node1* h1 = nullptr;
 
-    int choice;
-    char input[256];
-
-    do 
+    int n, val, pos, start, k, goal;
+    cout << "Сколько элементов в списке? ";
+    cin >> n;
+    cout << "Введите " << n << " элементов: ";
+    for (int i = 0; i < n; i++)
     {
-        cout << "\n--- Меню ---" << endl;
-        cout << "1. Добавить элемент в конец списка" << endl;
-        cout << "2. Удалить элемент по ключу" << endl;
-        cout << "3. Показать список" << endl;
-        cout << "4. Сохранить список в файл" << endl;
-        cout << "5. Загрузить список из файла" << endl;
-        cout << "6. Уничтожить список" << endl;
-        cout << "0. Выход" << endl;
-        cout << "Выберите действие: ";
-        
-        if (!(cin >> choice)) 
-        {
-            cin.clear();
-            cin.ignore(32767, '\n');
-            cout << "Некорректный ввод. Попробуйте снова." << endl;
-            continue;
-        }
-        cin.ignore(); // Очищаем буфер после чтения числа
+        cin >> val;
+        h1 = pushBack(h1, val);
+    }
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-        switch (choice) 
-        {
-            case 1:
-                cout << "Введите строку для добавления: ";
-                cin.getline(input, sizeof(input));
-                if (input[0] == '\0') 
-                {
-                    cout << "Пустая строка не добавлена." << endl;
-                } 
-                else 
-                {
-                    addEnd(lst, input);
-                    cout << "Элемент добавлен." << endl;
-                }
-                break;
+    cout << "Добавление в начало. Введите число: ";
+    cin >> val;
+    h1 = pushFront(h1, val);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-            case 2:
-                cout << "Введите ключ для удаления: ";
-                cin.getline(input, sizeof(input));
-                if (remKey(lst, input)) 
-                {
-                    cout << "Элемент удалён." << endl;
-                } 
-                else 
-                {
-                    cout << "Элемент с таким ключом не найден." << endl;
-                }
-                break;
+    cout << "Добавление в конец. Введите число: ";
+    cin >> val;
+    h1 = pushBack(h1, val);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-            case 3:
-                prtList(lst);
-                break;
+    cout << "Добавление по индексу. Введите индекс и число: ";
+    cin >> pos >> val;
+    h1 = pushIndex(h1, val, pos);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-            case 4:
-                cout << "Введите имя файла для сохранения: ";
-                cin.getline(input, sizeof(input));
-                if (input[0] != '\0') 
-                {
-                    saveF(lst, input);
-                } 
-                else 
-                {
-                    cout << "Имя файла не введено." << endl;
-                }
-                break;
+    cout << "Добавление перед заданным элементом. Введите число и цель: ";
+    cin >> val >> goal;
+    h1 = pushBefore(h1, val, goal);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-            case 5:
-                cout << "Введите имя файла для загрузки: ";
-                cin.getline(input, sizeof(input));
-                if (input[0] != '\0') 
-                {
-                    destL(lst);          // Сначала очищаем текущий список
-                    loadF(lst, input);   // Потом загружаем из файла
-                } 
-                else 
-                {
-                    cout << "Имя файла не введено." << endl;
-                }
-                break;
+    cout << "Добавление после заданного элемента. Введите число и цель: ";
+    cin >> val >> goal;
+    h1 = pushAfter(h1, val, goal);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-            case 6:
-                destL(lst);
-                cout << "Список уничтожен." << endl;
-                break;
+    cout << "Добавление k элементов. Введите индекс и k: ";
+    cin >> start >> k;
+    h1 = addK(h1, start, k);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-            case 0:
-                cout << "Выход из программы." << endl;
-                break;
+    cout << "Добавление k элементов в конец. Введите k: ";
+    cin >> k;
+    h1 = addKEnd(h1, k);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-            default:
-                cout << "Неверный выбор. Попробуйте снова." << endl;
-        }
-    } while (choice != 0);
+    cout << "Удаление элемента с заданным ключом. Введите ключ: ";
+    cin >> val;
+    h1 = deleteKey(h1, val);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
 
-    destL(lst); // Гарантированное освобождение памяти при выходе
+    cout << "Удаление k элементов. Введите индекс и k: ";
+    cin >> start >> k;
+    h1 = deleteK(h1, start, k);
+    cout << "Список: ";
+    print(h1);
+    cout << endl;
+
+    h1 = sortList(h1);
+    cout << "Отсортированный: ";
+    print(h1);
+    cout << endl;
+
+    cout << "ДВУНАПРАВЛЕННЫЙ СПИСОК" << endl;
+    Node2* h2 = nullptr;
+
+    cout << "Сколько элементов в списке? ";
+    cin >> n;
+    cout << "Введите " << n << " элементов: ";
+    for (int i = 0; i < n; i++)
+    {
+        cin >> val;
+        h2 = pushBack2(h2, val);
+    }
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Добавление в начало. Введите число: ";
+    cin >> val;
+    h2 = pushFront2(h2, val);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Добавление в конец. Введите число: ";
+    cin >> val;
+    h2 = pushBack2(h2, val);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Добавление по индексу. Введите индекс и число: ";
+    cin >> pos >> val;
+    h2 = pushIndex2(h2, val, pos);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Добавление перед заданным элементом. Введите число и цель: ";
+    cin >> val >> goal;
+    h2 = pushBefore2(h2, val, goal);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Добавление после заданного элемента. Введите число и цель: ";
+    cin >> val >> goal;
+    h2 = pushAfter2(h2, val, goal);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Добавление k элементов. Введите индекс и k: ";
+    cin >> start >> k;
+    h2 = addK2(h2, start, k);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Добавление k элементов в конец. Введите k: ";
+    cin >> k;
+    h2 = addKEnd2(h2, k);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Удаление элемента с заданным ключом. Введите ключ: ";
+    cin >> val;
+    h2 = deleteKey2(h2, val);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    cout << "Удаление k элементов. Введите индекс и k: ";
+    cin >> start >> k;
+    h2 = deleteK2(h2, start, k);
+    cout << "Список: ";
+    print2(h2);
+    cout << endl;
+
+    h2 = sortList2(h2);
+    cout << "Отсортированный: ";
+    print2(h2);
+
     return 0;
 }

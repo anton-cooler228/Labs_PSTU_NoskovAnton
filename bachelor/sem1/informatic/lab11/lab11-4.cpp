@@ -1,571 +1,380 @@
 #include <iostream>
-#include <cstdlib>
 #include <clocale>
-
 using namespace std;
 
-// Структура узла очереди
-struct Node 
+struct Node1
 {
     int data;
-    Node* next;
+    Node1* next;
 };
 
-// Указатели на начало (front) и конец (rear) очереди
-Node* front = nullptr;
-Node* rear = nullptr;
-
-// 1. Создание очереди
-void createQueue()
+// Добавление в начало (голова очереди)
+Node1* pushFront(Node1* head, int value)
 {
-    front = nullptr;
-    rear = nullptr;
-    cout << "Очередь создана." << endl;
+    Node1* newNode = new Node1;
+    newNode->data = value;
+    newNode->next = head;
+    return newNode;
 }
 
-// Вывод очереди в консоль (от начала к концу)
-void printQueue()
+// Добавление в конец (хвост очереди — классическая enqueue)
+Node1* pushBack(Node1* head, int value)
 {
-    if (front == nullptr)
+    Node1* newNode = new Node1;
+    newNode->data = value;
+    newNode->next = nullptr;
+    if (head == nullptr)
     {
-        cout << "Очередь пуста." << endl;
+        return newNode;
+    }
+    Node1* temp = head;
+    while (temp->next != nullptr)
+    {
+        temp = temp->next;
+    }
+    temp->next = newNode;
+    return head;
+}
+
+// Добавление по индексу
+Node1* pushIndex(Node1* head, int value, int pos)
+{
+    if (pos == 0)
+    {
+        return pushFront(head, value);
+    }
+    Node1* temp = head;
+    for (int i = 0; i < pos - 1 && temp != nullptr; i++)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        Node1* newNode = new Node1;
+        newNode->data = value;
+        newNode->next = temp->next;
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Добавление перед заданным элементом
+Node1* pushBefore(Node1* head, int value, int goal)
+{
+    if (head == nullptr)
+    {
+        return head;
+    }
+    if (head->data == goal)
+    {
+        return pushFront(head, value);
+    }
+    Node1* temp = head;
+    while (temp->next != nullptr && temp->next->data != goal)
+    {
+        temp = temp->next;
+    }
+    if (temp->next != nullptr)
+    {
+        Node1* newNode = new Node1;
+        newNode->data = value;
+        newNode->next = temp->next;
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Добавление после заданного элемента
+Node1* pushAfter(Node1* head, int value, int goal)
+{
+    Node1* temp = head;
+    while (temp != nullptr && temp->data != goal)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr)
+    {
+        Node1* newNode = new Node1;
+        newNode->data = value;
+        newNode->next = temp->next;
+        temp->next = newNode;
+    }
+    return head;
+}
+
+// Удаление по индексу
+Node1* deleteIndex(Node1* head, int pos)
+{
+    if (head == nullptr)
+    {
+        return nullptr;
+    }
+    if (pos == 0)
+    {
+        Node1* temp = head;
+        head = head->next;
+        delete temp;
+        return head;
+    }
+    Node1* temp = head;
+    for (int i = 0; i < pos - 1 && temp != nullptr; i++)
+    {
+        temp = temp->next;
+    }
+    if (temp != nullptr && temp->next != nullptr)
+    {
+        Node1* del = temp->next;
+        temp->next = del->next;
+        delete del;
+    }
+    return head;
+}
+
+// Удаление элемента с заданным ключом (первое вхождение)
+Node1* deleteKey(Node1* head, int key)
+{
+    if (head == nullptr)
+    {
+        cout << "Очередь пуста, удалять нечего" << endl;
+        return nullptr;
+    }
+    if (head->data == key)
+    {
+        Node1* temp = head;
+        head = head->next;
+        delete temp;
+        return head;
+    }
+    Node1* temp = head;
+    while (temp->next != nullptr && temp->next->data != key)
+    {
+        temp = temp->next;
+    }
+    if (temp->next != nullptr)
+    {
+        Node1* del = temp->next;
+        temp->next = del->next;
+        delete del;
+    }
+    else
+    {
+        cout << "Элемент с ключом " << key << " не найден" << endl;
+    }
+    return head;
+}
+
+// Удаление k элементов
+Node1* deleteK(Node1* head, int start, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        head = deleteIndex(head, start);
+    }
+    return head;
+}
+
+// Добавление k элементов в конец (в хвост очереди)
+Node1* addKEnd(Node1* head, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Значение " << i + 1 << " из " << k << ": ";
+        cin >> val;
+        head = pushBack(head, val);
+    }
+    return head;
+}
+
+// Добавление k элементов по индексу
+Node1* addK(Node1* head, int start, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Значение на позицию " << start + i << ": ";
+        cin >> val;
+        head = pushIndex(head, val, start + i);
+    }
+    return head;
+}
+
+// Вывод в квадратных скобках
+void printSkobki(Node1* head)
+{
+    if (head == nullptr)
+    {
+        cout << " ";
         return;
     }
-    cout << "Очередь (от начала к концу): ";
-    Node* current = front;
-    while (current != nullptr)
+    cout << "[ ";
+    while (head != nullptr)
     {
-        cout << current->data;
-        if (current->next != nullptr)
+        cout << head->data << " ";
+        head = head->next;
+    }
+    cout << "]";
+}
+
+// Сортировка вставкой с визуализацией
+Node1* sortList(Node1* head)
+{
+    cout << endl;
+    cout << "Сортировка вставкой" << endl;
+    cout << "Исходный: ";
+    printSkobki(head);
+    cout << endl;
+
+    Node1* sorted = nullptr;
+    Node1* ostat = head;
+    int step = 1;
+
+    while (ostat != nullptr)
+    {
+        Node1* next = ostat->next;
+        cout << endl;
+        cout << "Шаг " << step++ << ": берем " << ostat->data << " -> ";
+
+        Node1** pos = &sorted;
+        while (*pos != nullptr && (*pos)->data < ostat->data)
         {
-            cout << " -> ";
+            pos = &(*pos)->next;
         }
-        current = current->next;
+
+        if (*pos == nullptr)
+        {
+            cout << "в конец отсортированной части" << endl;
+        }
+        else
+        {
+            cout << "перед " << (*pos)->data << endl;
+        }
+
+        ostat->next = *pos;
+        *pos = ostat;
+        ostat = next;
+
+        cout << "Отсортировано: ";
+        printSkobki(sorted);
+        cout << "   Осталось: ";
+        if (ostat == nullptr)
+        {
+            cout << " ";
+        }
+        else
+        {
+            Node1* t = ostat;
+            while (t != nullptr)
+            {
+                cout << t->data << " ";
+                t = t->next;
+            }
+        }
+        cout << endl;
+    }
+    cout << endl;
+    cout << "Сортировка завершена!" << endl;
+    return sorted;
+}
+
+// Обычный вывод
+void print(Node1* head)
+{
+    while (head != nullptr)
+    {
+        cout << head->data << " ";
+        head = head->next;
     }
     cout << endl;
 }
 
-// Получение размера очереди
-int getSize()
-{
-    int count = 0;
-    Node* current = front;
-    while (current != nullptr)
-    {
-        count++;
-        current = current->next;
-    }
-    return count;
-}
-
-// 2. Добавление элемента в начало очереди (нестандартная операция)
-void addToFront(int value)
-{
-    Node* newNode = new Node;
-    newNode->data = value;
-
-    if (front == nullptr)
-    {
-        front = newNode;
-        rear = newNode;
-        newNode->next = nullptr;
-    }
-    else
-    {
-        newNode->next = front;
-        front = newNode;
-    }
-    cout << "Добавлен элемент " << value << " в начало очереди." << endl;
-}
-
-// Добавление в конец очереди (стандартная операция enqueue)
-void enqueue(int value)
-{
-    Node* newNode = new Node;
-    newNode->data = value;
-    newNode->next = nullptr;
-
-    if (rear == nullptr)
-    {
-        front = newNode;
-        rear = newNode;
-    }
-    else
-    {
-        rear->next = newNode;
-        rear = newNode;
-    }
-    cout << "Добавлен элемент " << value << " в конец очереди." << endl;
-}
-
-// Добавление по заданному индексу
-void insertAtIndex(int index, int value)
-{
-    int size = getSize();
-    if (index < 0 || index > size)
-    {
-        cout << "Ошибка: индекс вне диапазона [0, " << size << "]." << endl;
-        return;
-    }
-
-    Node* newNode = new Node;
-    newNode->data = value;
-
-    if (index == 0)
-    {
-        addToFront(value);
-    }
-    else if (index == size)
-    {
-        enqueue(value);
-    }
-    else
-    {
-        Node* current = front;
-        for (int i = 0; i < index - 1; i++)
-        {
-            current = current->next;
-        }
-        newNode->next = current->next;
-        current->next = newNode;
-    }
-    cout << "Добавлен элемент " << value << " по индексу " << index << "." << endl;
-}
-
-// 3. Добавление перед заданным элементом
-void insertBefore(int target, int value)
-{
-    if (front == nullptr)
-    {
-        cout << "Очередь пуста." << endl;
-        return;
-    }
-
-    if (front->data == target)
-    {
-        addToFront(value);
-        return;
-    }
-
-    Node* current = front;
-    while (current->next != nullptr && current->next->data != target)
-    {
-        current = current->next;
-    }
-
-    if (current->next == nullptr)
-    {
-        cout << "Элемент " << target << " не найден." << endl;
-        return;
-    }
-
-    Node* newNode = new Node;
-    newNode->data = value;
-    newNode->next = current->next;
-    current->next = newNode;
-    cout << "Добавлен элемент " << value << " перед элементом " << target << "." << endl;
-}
-
-// Добавление после заданного элемента
-void insertAfter(int target, int value)
-{
-    if (front == nullptr)
-    {
-        cout << "Очередь пуста." << endl;
-        return;
-    }
-
-    Node* current = front;
-    while (current != nullptr && current->data != target)
-    {
-        current = current->next;
-    }
-
-    if (current == nullptr)
-    {
-        cout << "Элемент " << target << " не найден." << endl;
-        return;
-    }
-
-    Node* newNode = new Node;
-    newNode->data = value;
-    newNode->next = current->next;
-
-    if (current == rear)
-    {
-        rear = newNode;
-    }
-    current->next = newNode;
-    cout << "Добавлен элемент " << value << " после элемента " << target << "." << endl;
-}
-
-// 4. Удаление k элементов с заданного индекса
-void removeKFromIndex(int index, int k)
-{
-    int size = getSize();
-    if (index < 0 || index >= size || k < 0)
-    {
-        cout << "Ошибка: некорректные параметры." << endl;
-        return;
-    }
-
-    if (index == 0)
-    {
-        for (int i = 0; i < k && front != nullptr; i++)
-        {
-            Node* temp = front;
-            front = front->next;
-            if (front == nullptr) rear = nullptr;
-            delete temp;
-        }
-    }
-    else
-    {
-        Node* prev = nullptr;
-        Node* current = front;
-
-        for (int i = 0; i < index; i++)
-        {
-            prev = current;
-            current = current->next;
-        }
-
-        for (int i = 0; i < k && current != nullptr; i++)
-        {
-            Node* temp = current;
-            current = current->next;
-            delete temp;
-        }
-
-        prev->next = current;
-        if (current == nullptr) rear = prev;
-    }
-    cout << "Удалено " << k << " элементов с индекса " << index << "." << endl;
-}
-
-// Добавление k элементов с заданного индекса
-void addKAtIndex(int index, int k, int value)
-{
-    int size = getSize();
-    if (index < 0 || index > size)
-    {
-        cout << "Ошибка: индекс вне диапазона." << endl;
-        return;
-    }
-
-    for (int i = 0; i < k; i++)
-    {
-        insertAtIndex(index + i, value);
-    }
-    cout << "Добавлено " << k << " элементов со значением " << value
-         << " начиная с индекса " << index << "." << endl;
-}
-
-// 6. Сортировка методом вставки (по возрастанию)
-void insertionSortAscending()
-{
-    cout << "Сортировка по возрастанию методом вставки:" << endl;
-
-    if (front == nullptr || front->next == nullptr)
-    {
-        return;
-    }
-
-    Node* sorted = nullptr;
-    Node* current = front;
-
-    while (current != nullptr)
-    {
-        Node* next = current->next;
-
-        if (sorted == nullptr || sorted->data >= current->data)
-        {
-            current->next = sorted;
-            sorted = current;
-        }
-        else
-        {
-            Node* temp = sorted;
-            while (temp->next != nullptr && temp->next->data < current->data)
-            {
-                temp = temp->next;
-            }
-            current->next = temp->next;
-            temp->next = current;
-        }
-        current = next;
-
-        // Вывод текущего состояния
-        cout << "Шаг: ";
-        Node* printTemp = sorted;
-        while (printTemp != nullptr)
-        {
-            cout << printTemp->data;
-            if (printTemp->next != nullptr)
-            {
-                cout << " -> ";
-            }
-            printTemp = printTemp->next;
-        }
-        cout << endl;
-    }
-
-    // Перестраиваем очередь
-    front = sorted;
-    // Обновляем rear
-    rear = sorted;
-    while (rear->next != nullptr) rear = rear->next;
-}
-
-// Сортировка методом вставки (по убыванию)
-void insertionSortDescending()
-{
-    cout << "Сортировка по убыванию методом вставки:" << endl;
-
-    if (front == nullptr || front->next == nullptr)
-    {
-        return;
-    }
-
-    Node* sorted = nullptr;
-    Node* current = front;
-
-    while (current != nullptr)
-    {
-        Node* next = current->next;
-
-        if (sorted == nullptr || sorted->data <= current->data)
-        {
-            current->next = sorted;
-            sorted = current;
-        }
-        else
-        {
-            Node* temp = sorted;
-            while (temp->next != nullptr && temp->next->data > current->data)
-            {
-                temp = temp->next;
-            }
-            current->next = temp->next;
-            temp->next = current;
-        }
-        current = next;
-
-        // Вывод текущего состояния
-        cout << "Шаг: ";
-        Node* printTemp = sorted;
-        while (printTemp != nullptr)
-        {
-            cout << printTemp->data;
-            if (printTemp->next != nullptr)
-            {
-                cout << " -> ";
-            }
-            printTemp = printTemp->next;
-        }
-        cout << endl;
-    }
-
-    // Перестраиваем очередь
-    front = sorted;
-    // Обновляем rear
-    rear = sorted;
-    while (rear->next != nullptr) rear = rear->next;
-}
-
-// 7. Удаление очереди
-void clearQueue()
-{
-    while (front != nullptr)
-    {
-        Node* temp = front;
-        front = front->next;
-        delete temp;
-    }
-    rear = nullptr;
-    cout << "Очередь удалена." << endl;
-}
-
-// 8. Удаление элемента с заданным ключом
-bool removeByKey(int key)
-{
-    if (front == nullptr)
-    {
-        cout << "Очередь пуста." << endl;
-        return false;
-    }
-
-    if (front->data == key)
-    {
-        Node* temp = front;
-        front = front->next;
-        if (front == nullptr) rear = nullptr;
-        delete temp;
-        cout << "Элемент " << key << " удалён." << endl;
-        return true;
-    }
-
-    Node* current = front;
-    while (current->next != nullptr && current->next->data != key)
-    {
-        current = current->next;
-    }
-
-    if (current->next == nullptr)
-    {
-        cout << "Элемент " << key << " не найден." << endl;
-        return false;
-    }
-
-    Node* temp = current->next;
-    current->next = temp->next;
-    if (temp == rear) rear = current;
-    delete temp;
-    cout << "Элемент " << key << " удалён." << endl;
-    return true;
-}
-
-// Добавление K элементов в конец очереди
-void addKElementsToEnd(int k, int startValue)
-{
-    for (int i = 0; i < k; i++)
-    {
-        enqueue(startValue + i);
-    }
-}
 
 int main()
 {
-    // Установка локали для корректного отображения кириллицы
-    setlocale(LC_ALL, "ru_RU.UTF-8");
+    setlocale(LC_ALL, "Russian");
 
-    createQueue();
+    cout << "ОДНОНАПРАВЛЕННАЯ ОЧЕРЕДЬ" << endl;
+    Node1* q1 = nullptr;
 
-    cout << "\n=== 1. Создание очереди ===" << endl;
-    printQueue();
-
-    // Пользовательский ввод элементов
-    int n, value;
-    cout << "\nСколько элементов хотите добавить в очередь? ";
+    int n, val, pos, start, k, goal;
+    cout << "Сколько элементов в очереди? ";
     cin >> n;
-
-    cout << "Введите " << n << " элементов:" << endl;
+    cout << "Введите " << n << " элементов: ";
     for (int i = 0; i < n; i++)
     {
-        cout << "Элемент " << i + 1 << ": ";
-        cin >> value;
-        enqueue(value);
+        cin >> val;
+        q1 = pushBack(q1, val);
     }
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
 
-    cout << "\nТекущая очередь:" << endl;
-    printQueue();
+    cout << "Добавление в начало. Введите число: ";
+    cin >> val;
+    q1 = pushFront(q1, val);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
 
-    // Демонстрация остальных операций с пользовательским вводом
-    int choice, index, k, target;
+    cout << "Добавление в конец. Введите число: ";
+    cin >> val;
+    q1 = pushBack(q1, val);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
 
-    do
-    {
-        cout << "\n=== Меню операций ===" << endl;
-        cout << "1. Добавить элемент в начало" << endl;
-        cout << "2. Добавить элемент в конец" << endl;
-        cout << "3. Добавить элемент по индексу" << endl;
-        cout << "4. Добавить перед заданным элементом" << endl;
-        cout << "5. Добавить после заданного элемента" << endl;
-        cout << "6. Удалить k элементов с индекса" << endl;
-        cout << "7. Добавить k элементов с индекса" << endl;
-        cout << "8. Сортировка по возрастанию" << endl;
-        cout << "9. Сортировка по убыванию" << endl;
-        cout << "10. Удалить элемент по ключу" << endl;
-        cout << "11. Добавить K элементов в конец" << endl;
-        cout << "12. Вывести очередь" << endl;
-        cout << "0. Выход" << endl;
-        cout << "Выберите операцию: ";
-        cin >> choice;
+    cout << "Добавление по индексу. Введите индекс и число: ";
+    cin >> pos >> val;
+    q1 = pushIndex(q1, val, pos);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
 
-        switch (choice)
-        {
-            case 1:
-                cout << "Введите значение: ";
-                cin >> value;
-                addToFront(value);
-                break;
-            case 2:
-                cout << "Введите значение: ";
-                cin >> value;
-                enqueue(value);
-                break;
-            case 3:
-                cout << "Введите индекс: ";
-                cin >> index;
-                cout << "Введите значение: ";
-                cin >> value;
-                insertAtIndex(index, value);
-                break;
-            case 4:
-                cout << "Введите целевой элемент: ";
-                cin >> target;
-                cout << "Введите значение для добавления: ";
-                cin >> value;
-                insertBefore(target, value);
-                break;
-            case 5:
-                cout << "Введите целевой элемент: ";
-                cin >> target;
-                cout << "Введите значение для добавления: ";
-                cin >> value;
-                insertAfter(target, value);
-                break;
-            case 6:
-                cout << "Введите индекс: ";
-                cin >> index;
-                cout << "Сколько элементов удалить (k): ";
-                cin >> k;
-                removeKFromIndex(index, k);
-                break;
-            case 7:
-                cout << "Введите индекс: ";
-                cin >> index;
-                cout << "Сколько элементов добавить (k): ";
-                cin >> k;
-                cout << "Значение для добавления: ";
-                cin >> value;
-                addKAtIndex(index, k, value);
-                break;
-            case 8:
-                insertionSortAscending();
-                printQueue();
-                break;
-            case 9:
-                insertionSortDescending();
-                printQueue();
-                break;
-            case 10:
-                cout << "Введите ключ для удаления: ";
-                cin >> value;
-                removeByKey(value);
-                break;
-            case 11:
-                cout << "Сколько элементов добавить в конец (k): ";
-                cin >> k;
-                cout << "Начальное значение: ";
-                cin >> value;
-                addKElementsToEnd(k, value);
-                break;
-            case 12:
-                printQueue();
-                break;
-            case 0:
-                cout << "Выход из программы." << endl;
-                break;
-            default:
-                cout << "Неверный выбор. Попробуйте снова." << endl;
-                break;
-        }
-    } while (choice != 0);
+    cout << "Добавление перед заданным элементом. Введите число и цель: ";
+    cin >> val >> goal;
+    q1 = pushBefore(q1, val, goal);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
 
-    cout << "\n=== 7. Удаление очереди ===" << endl;
-    clearQueue();
-    printQueue();
+    cout << "Добавление после заданного элемента. Введите число и цель: ";
+    cin >> val >> goal;
+    q1 = pushAfter(q1, val, goal);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
+
+    cout << "Добавление k элементов. Введите индекс и k: ";
+    cin >> start >> k;
+    q1 = addK(q1, start, k);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
+
+    cout << "Добавление k элементов в конец. Введите k: ";
+    cin >> k;
+    q1 = addKEnd(q1, k);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
+
+    cout << "Удаление элемента с заданным ключом. Введите ключ: ";
+    cin >> val;
+    q1 = deleteKey(q1, val);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
+
+    cout << "Удаление k элементов. Введите индекс и k: ";
+    cin >> start >> k;
+    q1 = deleteK(q1, start, k);
+    cout << "Очередь: ";
+    print(q1);
+    cout << endl;
+
+    q1 = sortList(q1);
+    cout << "Отсортированная: ";
+    print(q1);
 
     return 0;
 }
